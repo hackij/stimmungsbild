@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stimmungsbild</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>/* qrcode-generator 1.4.4 · MIT License · Kazuhiko Arase */
 //---------------------------------------------------------------------
 //
@@ -2502,8 +2500,9 @@ function uuid() { try { return crypto.randomUUID(); } catch (e) { return 'd' + D
 const configured = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 const api = {
   async req(path, opts = {}) {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 10000);
     const r = await fetch(SUPABASE_URL.replace(/\/$/, '') + path, {
-      ...opts,
+      ...opts, signal: ctl.signal,
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', ...(opts.headers || {}) }
     });
     return r;
@@ -2760,6 +2759,7 @@ async function studentView(code) {
   const msg = (icon, h, p) => { app.innerHTML = shell(`<div class="glass center-msg">${icon ? `<div class="big">${icon}</div>` : ''}<h2>${h}</h2><p>${p}</p></div>`); };
   if (!configured && !DEMO) return msg('⚙️', 'Noch nicht eingerichtet', 'Die Lehrkraft muss die App zuerst mit Supabase verbinden.');
   if (store.get(doneKey, false)) return msg('✅', 'Schon abgestimmt', 'Von diesem Gerät ist bereits eine Antwort eingegangen. Danke!');
+  msg('⏳', 'Lädt …', 'Einen Moment bitte.');
   let session;
   try { session = await api.session(code); } catch (e) { return msg('📡', 'Keine Verbindung', 'Bitte Internetverbindung prüfen und die Seite neu laden.'); }
   if (!session) return msg('🤷', 'Abfrage nicht gefunden', 'Bitte den QR-Code noch einmal scannen.');
